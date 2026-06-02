@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Cliente {
+  id        String    @id @default(uuid())
+  nombre    String
+  telefono  String
+  creadoEn  DateTime  @default(now())
+  reservas  Reserva[]
+}
+
+model Servicio {
+  id          String    @id @default(uuid())
+  nombre      String
+  duracion    Int
+  costo       Float?
+  empleoCargo String?
+  color       String    @default("#8b5cf6")
+  reservas    Reserva[]
+}
+
+model Reserva {
+  id            String        @id @default(uuid())
+  clienteId     String
+  servicioId    String
+  fecha         String
+  horaInicio    String
+  horaFin       String
+  estado        EstadoReserva @default(PENDIENTE)
+  empleado      String?
+  notas         String?
+  creadoEn      DateTime      @default(now())
+  actualizadoEn DateTime      @updatedAt
+
+  cliente  Cliente  @relation(fields: [clienteId], references: [id])
+  servicio Servicio @relation(fields: [servicioId], references: [id])
+}
+
+model Configuracion {
+  id              String  @id @default("default")
+  horarioApertura String
+  horarioCierre   String
+  recesoDesde     String?
+  recesoHasta     String?
+  nombreLocal     String
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  COMPLETADA
+  CANCELADA
+}
