@@ -31,9 +31,6 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   const reservaActual = await prisma.reserva.findUnique({ where: { id: params.id } })
   if (!reservaActual) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
-  if (reservaActual.estado !== 'PENDIENTE') {
-    return NextResponse.json({ error: 'Solo se pueden editar reservas PENDIENTES' }, { status: 400 })
-  }
 
   const body = await req.json()
   const parsed = editarSchema.safeParse(body)
